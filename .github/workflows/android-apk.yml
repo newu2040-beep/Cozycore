@@ -1,4 +1,7 @@
 name: Cozycore Android APK
+concurrency:
+  group: cozycore-android-build
+  cancel-in-progress: true
 on:
   push:
     branches: [main]
@@ -19,7 +22,9 @@ jobs:
           channel: stable
           cache: true
       - name: Generate Android project
-        run: flutter create --platforms=android --org com.rahulshah .
+        run: |
+          flutter create --platforms=android --org com.rahulshah .
+          sed -i 's/android:label="flutter_app"/android:label="Cozycore"/' android/app/src/main/AndroidManifest.xml
       - name: Create launcher PNG from source SVG
         run: |
           sudo apt-get update
