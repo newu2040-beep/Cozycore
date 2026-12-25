@@ -121,7 +121,6 @@ class _HomeState extends State<Home> {
     );
   }
 }
-}
 
 class NotesPage extends StatefulWidget{const NotesPage({super.key});@override State<NotesPage> createState()=>_NotesState();}
 class _NotesState extends State<NotesPage>{List<Map<String,Object?>> notes=[],tasks=[];String query='';@override void initState(){super.initState();load();}Future<void>load()async{final n=await DB.i.all('notes',where:'archived=0',order:'pinned DESC,updated DESC');final t=await DB.i.all('tasks',where:'done=0');if(mounted)setState((){notes=n;tasks=t;});}
