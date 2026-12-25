@@ -27,7 +27,11 @@ jobs:
           sed -i 's/android:label="flutter_app"/android:label="Cozycore"/' android/app/src/main/AndroidManifest.xml
           if [ -f android/app/build.gradle.kts ]; then sed -i 's/compileSdk = flutter.compileSdkVersion/compileSdk = 36/' android/app/build.gradle.kts; fi
           if [ -f android/app/build.gradle ]; then sed -i 's/compileSdkVersion flutter.compileSdkVersion/compileSdkVersion 36/' android/app/build.gradle; fi
-          yes | sdkmanager "platforms;android-36"
+          SDK_ROOT="${ANDROID_HOME:-$ANDROID_SDK_ROOT}"
+          SDKMANAGER="$SDK_ROOT/cmdline-tools/latest/bin/sdkmanager"
+          if [ ! -x "$SDKMANAGER" ]; then SDKMANAGER="$(find "$SDK_ROOT" -type f -name sdkmanager | head -n 1)"; fi
+          yes | "$SDKMANAGER" --licenses >/dev/null
+          "$SDKMANAGER" "platforms;android-36"
       - name: Create launcher PNG from source SVG
         run: |
           sudo apt-get update
