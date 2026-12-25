@@ -37,12 +37,152 @@ class _AppState extends State<Cozycore>{
 }
 
 class Home extends StatefulWidget { const Home({super.key,required this.palette,required this.density,required this.onPalette,required this.onDensity,required this.onMode}); final String palette,density; final ValueChanged<String> onPalette,onDensity; final ValueChanged<ThemeMode> onMode; @override State<Home> createState()=>_HomeState(); }
-class _HomeState extends State<Home>{int tab=0;final names=['Aesthetics','Loveberry','Tinycrafts','Moonstars','Windowo'];final icons=[Icons.edit_note,Icons.menu_book,Icons.extension,Icons.photo_library,Icons.window];@override Widget build(BuildContext context){final pages=[NotesPage(),LibraryPage(),CraftsPage(),MemoriesPage(),SettingsPage(palette:widget.palette,density:widget.density,onPalette:widget.onPalette,onDensity:widget.onDensity,onMode:widget.onMode)];return Scaffold(body:SafeArea(child:Column(children:[Padding(padding:const EdgeInsets.all(18),child:Row(children:[const Icon(Icons.home_work_rounded,size:34,color:coffee),const SizedBox(width:10),Expanded(child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[Text('Cozycore',style:Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight:FontWeight.bold)),Text(DateFormat('EEEE, d MMMM').format(DateTime.now()))])),IconButton(onPressed:()=>setState(()=>tab=4),icon:const Icon(Icons.tune))])),Expanded(child:IndexedStack(index:tab,children:pages)),Padding(padding:const EdgeInsets.all(12),child:Container(padding:const EdgeInsets.all(5),decoration:BoxDecoration(color:Theme.of(context).colorScheme.surface,borderRadius:BorderRadius.circular(28),boxShadow:[BoxShadow(color:Colors.black.withValues(alpha:.08),blurRadius:18)]),child:Row(children:List.generate(5,(i)=>Expanded(child:InkWell(onTap:()=>setState(()=>tab=i),borderRadius:BorderRadius.circular(22),child:AnimatedContainer(duration:const Duration(milliseconds:220),padding:const EdgeInsets.symmetric(vertical:10),decoration:BoxDecoration(color:tab==i?Theme.of(context).colorScheme.primaryContainer:Colors.transparent,borderRadius:BorderRadius.circular(22)),child:Column(mainAxisSize:MainAxisSize.min,children:[Icon(icons[i]),if(tab==i)Text(names[i],style:const TextStyle(fontSize:9,fontWeight:FontWeight.bold))])))))))])));}
+class _HomeState extends State<Home> {
+  int tab = 0;
+  final names = ['Aesthetics', 'Loveberry', 'Tinycrafts', 'Moonstars', 'Windowo'];
+  final icons = [Icons.edit_note, Icons.menu_book, Icons.extension, Icons.photo_library, Icons.window];
+
+  @override
+  Widget build(BuildContext context) {
+    final pages = [
+      const NotesPage(),
+      const LibraryPage(),
+      const CraftsPage(),
+      const MemoriesPage(),
+      SettingsPage(
+        palette: widget.palette,
+        density: widget.density,
+        onPalette: widget.onPalette,
+        onDensity: widget.onDensity,
+        onMode: widget.onMode,
+      ),
+    ];
+    return Scaffold(
+      body: SafeArea(
+        child: Column(
+          children: [
+            Padding(
+              padding: const EdgeInsets.all(18),
+              child: Row(
+                children: [
+                  const Icon(Icons.home_work_rounded, size: 34, color: coffee),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text('Cozycore', style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold)),
+                        Text(DateFormat('EEEE, d MMMM').format(DateTime.now())),
+                      ],
+                    ),
+                  ),
+                  IconButton(onPressed: () => setState(() => tab = 4), icon: const Icon(Icons.tune)),
+                ],
+              ),
+            ),
+            Expanded(child: IndexedStack(index: tab, children: pages)),
+            Padding(
+              padding: const EdgeInsets.all(12),
+              child: Container(
+                padding: const EdgeInsets.all(5),
+                decoration: BoxDecoration(
+                  color: Theme.of(context).colorScheme.surface,
+                  borderRadius: BorderRadius.circular(28),
+                  boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: .08), blurRadius: 18)],
+                ),
+                child: Row(
+                  children: List.generate(5, (i) => Expanded(
+                    child: InkWell(
+                      onTap: () => setState(() => tab = i),
+                      borderRadius: BorderRadius.circular(22),
+                      child: AnimatedContainer(
+                        duration: const Duration(milliseconds: 220),
+                        padding: const EdgeInsets.symmetric(vertical: 10),
+                        decoration: BoxDecoration(
+                          color: tab == i ? Theme.of(context).colorScheme.primaryContainer : Colors.transparent,
+                          borderRadius: BorderRadius.circular(22),
+                        ),
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Icon(icons[i]),
+                            if (tab == i) Text(names[i], style: const TextStyle(fontSize: 9, fontWeight: FontWeight.bold)),
+                          ],
+                        ),
+                      ),
+                    ),
+                  )),
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
 }
 
 class NotesPage extends StatefulWidget{const NotesPage({super.key});@override State<NotesPage> createState()=>_NotesState();}
 class _NotesState extends State<NotesPage>{List<Map<String,Object?>> notes=[],tasks=[];String query='';@override void initState(){super.initState();load();}Future<void>load()async{final n=await DB.i.all('notes',where:'archived=0',order:'pinned DESC,updated DESC');final t=await DB.i.all('tasks',where:'done=0');if(mounted)setState((){notes=n;tasks=t;});}
-Future<void> edit([Map<String,Object?>? old])async{final title=TextEditingController(text:old?['title'] as String? ?? '');final body=TextEditingController(text:old?['body'] as String? ?? '');String category=old?['category'] as String? ?? 'Personal';const cats=['Personal','Journal','Ideas','Stories','Work','Study','Reminders','To-do','Important','Uncategorised'];final ok=await showDialog<bool>(context:context,builder:(c)=>StatefulBuilder(builder:(c,s)=>AlertDialog(title:Text(old==null?'New note':'Edit note'),content:SizedBox(width:400,child:SingleChildScrollView(child:Column(mainAxisSize:MainAxisSize.min,children:[TextField(controller:title,decoration:const InputDecoration(labelText:'Title')),DropdownButtonFormField<String>(value:category,items:cats.map((v)=>DropdownMenuItem(value:v,child:Text(v))).toList(),onChanged:(v)=>s(()=>category=v??category)),const SizedBox(height:12),TextField(controller:body,minLines:7,maxLines:14,decoration:const InputDecoration(labelText:'Write anything…',border:OutlineInputBorder()))])),actions:[TextButton(onPressed:()=>Navigator.pop(c,false),child:const Text('Cancel')),FilledButton(onPressed:()=>Navigator.pop(c,true),child:const Text('Save'))])));if(ok==true&&title.text.trim().isNotEmpty){await DB.i.put('notes',{'id':old?['id']??uid.v4(),'title':title.text.trim(),'body':body.text,'category':category,'pinned':old?['pinned']??0,'archived':0,'updated':DateTime.now().toIso8601String()});await load();}}
+Future<void> edit([Map<String, Object?>? old]) async {
+  final title = TextEditingController(text: old?['title'] as String? ?? '');
+  final body = TextEditingController(text: old?['body'] as String? ?? '');
+  String category = old?['category'] as String? ?? 'Personal';
+  const cats = ['Personal', 'Journal', 'Ideas', 'Stories', 'Work', 'Study', 'Reminders', 'To-do', 'Important', 'Uncategorised'];
+
+  final ok = await showDialog<bool>(
+    context: context,
+    builder: (c) => StatefulBuilder(
+      builder: (c, setDialogState) => AlertDialog(
+        title: Text(old == null ? 'New note' : 'Edit note'),
+        content: SizedBox(
+          width: 400,
+          child: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                TextField(controller: title, decoration: const InputDecoration(labelText: 'Title')),
+                DropdownButtonFormField<String>(
+                  initialValue: category,
+                  items: cats.map((v) => DropdownMenuItem(value: v, child: Text(v))).toList(),
+                  onChanged: (v) => setDialogState(() => category = v ?? category),
+                ),
+                const SizedBox(height: 12),
+                TextField(
+                  controller: body,
+                  minLines: 7,
+                  maxLines: 14,
+                  decoration: const InputDecoration(
+                    labelText: 'Write anything…',
+                    border: OutlineInputBorder(),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(c, false), child: const Text('Cancel')),
+          FilledButton(onPressed: () => Navigator.pop(c, true), child: const Text('Save')),
+        ],
+      ),
+    ),
+  );
+
+  if (ok == true && title.text.trim().isNotEmpty) {
+    await DB.i.put('notes', {
+      'id': old?['id'] ?? uid.v4(),
+      'title': title.text.trim(),
+      'body': body.text,
+      'category': category,
+      'pinned': old?['pinned'] ?? 0,
+      'archived': 0,
+      'updated': DateTime.now().toIso8601String(),
+    });
+    await load();
+  }
+}
 Future<void> addTask()async{final c=TextEditingController();final ok=await showDialog<bool>(context:context,builder:(x)=>AlertDialog(title:const Text('Add a task'),content:TextField(controller:c,decoration:const InputDecoration(hintText:'What needs doing?')),actions:[TextButton(onPressed:()=>Navigator.pop(x,false),child:const Text('Cancel')),FilledButton(onPressed:()=>Navigator.pop(x,true),child:const Text('Add'))]));if(ok==true&&c.text.trim().isNotEmpty){await DB.i.put('tasks',{'id':uid.v4(),'title':c.text.trim(),'done':0});await load();}}
 @override Widget build(BuildContext context){final shown=notes.where((n)=>(n['title'].toString()+' '+n['body'].toString()).toLowerCase().contains(query.toLowerCase())).toList();return ListView(padding:const EdgeInsets.all(20),children:[Text('Your little corner',style:Theme.of(context).textTheme.headlineMedium?.copyWith(fontWeight:FontWeight.w800)),const Text('A soft place for everything on your mind.'),const SizedBox(height:16),Row(children:[Expanded(child:FilledButton.icon(onPressed:()=>edit(),icon:const Icon(Icons.add),label:const Text('New note'))),const SizedBox(width:8),OutlinedButton.icon(onPressed:addTask,icon:const Icon(Icons.check),label:const Text('Task'))]),const SizedBox(height:14),TextField(onChanged:(v)=>setState(()=>query=v),decoration:const InputDecoration(prefixIcon:Icon(Icons.search),hintText:'Search notes',filled:true,border:OutlineInputBorder(borderRadius:BorderRadius.all(Radius.circular(18)),borderSide:BorderSide.none))),const SizedBox(height:14),Text('Your notes',style:Theme.of(context).textTheme.titleLarge),if(shown.isEmpty)const Empty(icon:Icons.edit_note,title:'Your page is waiting',sub:'Create your first note.'),...shown.map((n)=>Card(child:ListTile(leading:const Icon(Icons.sticky_note_2_outlined),title:Text(n['title'] as String),subtitle:Text(n['category'].toString()+' • '+n['body'].toString(),maxLines:2,overflow:TextOverflow.ellipsis),onTap:()=>edit(n),trailing:PopupMenuButton<String>(onSelected:(v)async{if(v=='pin')n['pinned']=n['pinned']==1?0:1;if(v=='archive')n['archived']=1;if(v=='delete'){await DB.i.del('notes',n['id'] as String);}else{await DB.i.put('notes',n);}await load();},itemBuilder:(_)=>[const PopupMenuItem(value:'pin',child:Text('Pin / unpin')),const PopupMenuItem(value:'archive',child:Text('Archive')),const PopupMenuItem(value:'delete',child:Text('Delete'))])))),const SizedBox(height:15),Text('Little plans',style:Theme.of(context).textTheme.titleLarge),...tasks.map((t)=>CheckboxListTile(value:false,title:Text(t['title'] as String),onChanged:(_)async{t['done']=1;await DB.i.put('tasks',t);await load();},secondary:IconButton(onPressed:()async{await DB.i.del('tasks',t['id'] as String);await load();},icon:const Icon(Icons.close))))]);}
 }
